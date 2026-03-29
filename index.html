@@ -1,0 +1,2711 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>English Quest RPG</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Nunito:wght@400;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --pixel: 4px;
+        --sky: #1a1a2e;
+        --sky2: #16213e;
+        --gold: #f5c518;
+        --gold2: #e8a000;
+        --green: #4ade80;
+        --red: #f87171;
+        --blue: #60a5fa;
+        --purple: #a78bfa;
+        --pink: #f472b6;
+        --orange: #fb923c;
+        --teal: #2dd4bf;
+        --panel: rgba(10, 10, 30, 0.95);
+        --border: #f5c518;
+        --text: #f0e6d3;
+        --text-dim: #a89070;
+        --hp-color: #4ade80;
+        --xp-color: #a78bfa;
+        --btn-hover: #f5c518;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        background: var(--sky);
+        font-family: "Nunito", sans-serif;
+        color: var(--text);
+        min-height: 100vh;
+        overflow: hidden;
+      }
+
+      /* ── STARFIELD ── */
+      #stars {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+      }
+      .star {
+        position: absolute;
+        border-radius: 50%;
+        background: #fff;
+        animation: twinkle 3s infinite;
+      }
+      @keyframes twinkle {
+        0%,
+        100% {
+          opacity: 0.2;
+        }
+        50% {
+          opacity: 1;
+        }
+      }
+
+      /* ── SCREENS ── */
+      .screen {
+        position: fixed;
+        inset: 0;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .screen.hidden {
+        display: none !important;
+      }
+
+      /* ── TITLE SCREEN ── */
+      #title-screen {
+        background: radial-gradient(
+          ellipse at 50% 30%,
+          #0f3460 0%,
+          #1a1a2e 60%,
+          #0d0d1a 100%
+        );
+        flex-direction: column;
+        gap: 0;
+      }
+      .title-art {
+        font-family: "Press Start 2P", monospace;
+        font-size: clamp(20px, 4vw, 42px);
+        color: var(--gold);
+        text-shadow:
+          0 0 20px var(--gold2),
+          4px 4px 0 #7a5c00;
+        text-align: center;
+        line-height: 1.5;
+        animation: pulse-glow 2s ease-in-out infinite;
+        margin-bottom: 8px;
+      }
+      .title-sub {
+        font-family: "Press Start 2P", monospace;
+        font-size: clamp(8px, 1.5vw, 13px);
+        color: var(--teal);
+        text-align: center;
+        letter-spacing: 2px;
+        margin-bottom: 40px;
+      }
+      @keyframes pulse-glow {
+        0%,
+        100% {
+          text-shadow:
+            0 0 20px var(--gold2),
+            4px 4px 0 #7a5c00;
+        }
+        50% {
+          text-shadow:
+            0 0 40px var(--gold),
+            0 0 80px #ffaa00,
+            4px 4px 0 #7a5c00;
+        }
+      }
+      .hero-sprite {
+        font-size: 80px;
+        margin-bottom: 20px;
+        animation: hero-float 2s ease-in-out infinite;
+      }
+      @keyframes hero-float {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-12px);
+        }
+      }
+      .start-btn {
+        font-family: "Press Start 2P", monospace;
+        font-size: 14px;
+        color: #000;
+        background: var(--gold);
+        border: none;
+        padding: 16px 40px;
+        cursor: pointer;
+        clip-path: polygon(
+          8px 0,
+          100% 0,
+          100% calc(100% - 8px),
+          calc(100% - 8px) 100%,
+          0 100%,
+          0 8px
+        );
+        transition: all 0.15s;
+        animation: blink-btn 1.2s step-end infinite;
+      }
+      .start-btn:hover {
+        background: #fff;
+        transform: scale(1.05);
+        animation: none;
+      }
+      @keyframes blink-btn {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.4;
+        }
+      }
+
+      .stats-bar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 100;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 10px 20px;
+        background: rgba(0, 0, 0, 0.85);
+        border-bottom: 2px solid var(--gold);
+        font-family: "Press Start 2P", monospace;
+        font-size: 9px;
+      }
+      .stat-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .stat-bar-wrap {
+        width: 80px;
+        height: 10px;
+        background: #333;
+        border-radius: 2px;
+        overflow: hidden;
+        border: 1px solid #555;
+      }
+      .stat-bar-fill {
+        height: 100%;
+        border-radius: 2px;
+        transition: width 0.4s;
+      }
+      .hp-fill {
+        background: var(--hp-color);
+      }
+      .xp-fill {
+        background: var(--xp-color);
+      }
+      .stat-label {
+        color: var(--text-dim);
+      }
+      .stat-val {
+        color: var(--gold);
+      }
+      .loc-badge {
+        margin-left: auto;
+        color: var(--teal);
+        font-size: 8px;
+      }
+      .coins {
+        color: var(--gold);
+      }
+
+      /* ── MAP SCREEN ── */
+      #map-screen {
+        background: linear-gradient(160deg, #0f3460 0%, #1a1a2e 100%);
+        flex-direction: column;
+        padding-top: 60px;
+      }
+      .map-title {
+        font-family: "Press Start 2P", monospace;
+        font-size: 12px;
+        color: var(--gold);
+        margin-bottom: 24px;
+        text-align: center;
+      }
+      .map-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+        max-width: 700px;
+        width: 100%;
+        padding: 0 16px;
+      }
+      .map-loc {
+        background: var(--panel);
+        border: 2px solid #333;
+        border-radius: 4px;
+        padding: 20px 12px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.2s;
+        position: relative;
+        overflow: hidden;
+      }
+      .map-loc:hover {
+        border-color: var(--gold);
+        transform: translateY(-4px);
+        box-shadow: 0 8px 24px rgba(245, 197, 24, 0.25);
+      }
+      .map-loc.locked {
+        opacity: 0.5;
+        cursor: not-allowed;
+        filter: grayscale(1);
+      }
+      .map-loc .loc-icon {
+        font-size: 42px;
+        margin-bottom: 10px;
+        display: block;
+      }
+      .map-loc .loc-name {
+        font-family: "Press Start 2P", monospace;
+        font-size: 8px;
+        color: var(--text);
+        line-height: 1.6;
+      }
+      .map-loc .loc-lvl {
+        font-size: 10px;
+        color: var(--text-dim);
+        margin-top: 6px;
+      }
+      .map-loc .stars-badge {
+        position: absolute;
+        top: 6px;
+        right: 6px;
+        font-size: 10px;
+      }
+      .map-loc.done {
+        border-color: var(--green);
+      }
+      .map-loc.done::after {
+        content: "✓";
+        position: absolute;
+        top: 6px;
+        left: 8px;
+        color: var(--green);
+        font-size: 14px;
+        font-weight: 900;
+      }
+
+      /* ── GAME SCREEN ── */
+      #game-screen {
+        background: var(--sky2);
+        flex-direction: column;
+        padding-top: 60px;
+        gap: 0;
+      }
+      .scene-wrapper {
+        width: 100%;
+        max-width: 900px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        padding: 12px 16px 0;
+        overflow: hidden;
+      }
+      .scene-banner {
+        font-family: "Press Start 2P", monospace;
+        font-size: 10px;
+        color: var(--teal);
+        margin-bottom: 10px;
+        text-align: center;
+      }
+      .scene-art {
+        width: 100%;
+        height: 160px;
+        border-radius: 6px;
+        border: 2px solid #333;
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-around;
+        padding: 12px;
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 12px;
+        flex-shrink: 0;
+      }
+      .scene-bg-text {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 90px;
+        opacity: 0.12;
+        pointer-events: none;
+        filter: blur(2px);
+      }
+      .npc-sprite {
+        font-size: 44px;
+        animation: idle-bob 1.8s ease-in-out infinite;
+        cursor: pointer;
+        transition: transform 0.15s;
+        position: relative;
+        z-index: 2;
+      }
+      .npc-sprite:hover {
+        transform: scale(1.1);
+      }
+      @keyframes idle-bob {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-6px);
+        }
+      }
+      .npc-name-tag {
+        position: absolute;
+        bottom: 100%;
+        left: 50%;
+        transform: translateX(-50%);
+        font-family: "Press Start 2P", monospace;
+        font-size: 7px;
+        background: rgba(0, 0, 0, 0.8);
+        border: 1px solid var(--gold);
+        padding: 3px 6px;
+        white-space: nowrap;
+        pointer-events: none;
+      }
+      .npc-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        position: relative;
+      }
+      .player-sprite {
+        font-size: 44px;
+        animation: idle-bob 2s ease-in-out infinite;
+      }
+
+      /* ── DIALOG BOX ── */
+      .dialog-box {
+        background: var(--panel);
+        border: 3px solid var(--gold);
+        border-radius: 4px;
+        padding: 16px;
+        margin: 0 0 10px;
+        position: relative;
+        flex-shrink: 0;
+      }
+      .dialog-box::before {
+        content: "";
+        position: absolute;
+        top: -12px;
+        left: 28px;
+        border: 6px solid transparent;
+        border-bottom-color: var(--gold);
+      }
+      .dialog-speaker {
+        font-family: "Press Start 2P", monospace;
+        font-size: 9px;
+        color: var(--gold);
+        margin-bottom: 8px;
+      }
+      .dialog-text {
+        font-size: 14px;
+        line-height: 1.6;
+        color: var(--text);
+        min-height: 40px;
+      }
+      .dialog-text .en {
+        color: var(--teal);
+        font-weight: 700;
+      }
+      .dialog-text .id {
+        color: var(--text-dim);
+        font-size: 12px;
+        font-style: italic;
+      }
+
+      /* ── INPUT AREA ── */
+      .input-area {
+        display: flex;
+        gap: 8px;
+        padding: 0 0 8px;
+        flex-shrink: 0;
+      }
+      .input-area input {
+        flex: 1;
+        background: rgba(255, 255, 255, 0.07);
+        border: 2px solid #444;
+        border-radius: 4px;
+        color: var(--text);
+        font-family: "Nunito", sans-serif;
+        font-size: 15px;
+        padding: 10px 14px;
+        outline: none;
+        transition: border-color 0.2s;
+      }
+      .input-area input:focus {
+        border-color: var(--gold);
+      }
+      .input-area input::placeholder {
+        color: #555;
+      }
+      .send-btn {
+        background: var(--gold);
+        border: none;
+        border-radius: 4px;
+        color: #000;
+        font-family: "Press Start 2P", monospace;
+        font-size: 9px;
+        padding: 10px 16px;
+        cursor: pointer;
+        transition: all 0.15s;
+      }
+      .send-btn:hover {
+        background: #fff;
+      }
+
+      /* ── CHOICES ── */
+      .choices {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 4px 0 8px;
+        flex-shrink: 0;
+      }
+      .choice-btn {
+        background: rgba(245, 197, 24, 0.1);
+        border: 1.5px solid var(--gold);
+        border-radius: 4px;
+        color: var(--text);
+        font-size: 13px;
+        padding: 8px 14px;
+        cursor: pointer;
+        transition: all 0.15s;
+        text-align: left;
+        line-height: 1.4;
+      }
+      .choice-btn:hover {
+        background: rgba(245, 197, 24, 0.25);
+        color: var(--gold);
+        transform: translateX(4px);
+      }
+      .choice-btn .hint {
+        font-size: 10px;
+        color: var(--text-dim);
+        display: block;
+      }
+
+      /* ── FEEDBACK ── */
+      .feedback-bar {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 14px;
+        border-radius: 4px;
+        font-size: 13px;
+        font-weight: 700;
+        margin-bottom: 6px;
+        flex-shrink: 0;
+        transition: all 0.3s;
+        min-height: 36px;
+      }
+      .feedback-bar.correct {
+        background: rgba(74, 222, 128, 0.15);
+        border: 1.5px solid var(--green);
+        color: var(--green);
+      }
+      .feedback-bar.wrong {
+        background: rgba(248, 113, 113, 0.15);
+        border: 1.5px solid var(--red);
+        color: var(--red);
+      }
+      .feedback-bar.tip {
+        background: rgba(96, 165, 250, 0.12);
+        border: 1.5px solid var(--blue);
+        color: var(--blue);
+      }
+      .feedback-bar.hidden {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      /* ── VOCABULARY PANEL ── */
+      .vocab-panel {
+        position: fixed;
+        right: 0;
+        top: 60px;
+        bottom: 0;
+        width: 220px;
+        background: rgba(5, 5, 20, 0.97);
+        border-left: 2px solid #333;
+        padding: 14px;
+        overflow-y: auto;
+        z-index: 50;
+        transform: translateX(100%);
+        transition: transform 0.3s;
+      }
+      .vocab-panel.open {
+        transform: translateX(0);
+      }
+      .vocab-toggle {
+        position: fixed;
+        right: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        background: var(--purple);
+        border: none;
+        color: #000;
+        font-family: "Press Start 2P", monospace;
+        font-size: 8px;
+        padding: 10px 6px;
+        cursor: pointer;
+        z-index: 60;
+        border-radius: 4px 0 0 4px;
+        writing-mode: vertical-rl;
+        transition: background 0.15s;
+      }
+      .vocab-toggle:hover {
+        background: var(--gold);
+      }
+      .vocab-title {
+        font-family: "Press Start 2P", monospace;
+        font-size: 9px;
+        color: var(--purple);
+        margin-bottom: 12px;
+      }
+      .vocab-item {
+        margin-bottom: 10px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #222;
+      }
+      .vocab-en {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--teal);
+      }
+      .vocab-id {
+        font-size: 11px;
+        color: var(--text-dim);
+      }
+      .vocab-ex {
+        font-size: 11px;
+        color: #666;
+        font-style: italic;
+        margin-top: 2px;
+      }
+
+      /* ── QUIZ SCREEN ── */
+      #quiz-screen {
+        background: radial-gradient(ellipse at 50% 0%, #1a0540 0%, #1a1a2e 70%);
+        flex-direction: column;
+        padding: 60px 16px 16px;
+        gap: 16px;
+        overflow-y: auto;
+        align-items: center;
+      }
+      .quiz-header {
+        font-family: "Press Start 2P", monospace;
+        font-size: 10px;
+        color: var(--purple);
+        text-align: center;
+      }
+      .quiz-q {
+        background: var(--panel);
+        border: 2px solid var(--purple);
+        border-radius: 6px;
+        padding: 20px;
+        max-width: 600px;
+        width: 100%;
+        font-size: 16px;
+        line-height: 1.6;
+      }
+      .quiz-q .en-q {
+        color: var(--teal);
+        font-weight: 700;
+        font-size: 18px;
+        margin-bottom: 6px;
+      }
+      .quiz-q .id-q {
+        color: var(--text-dim);
+        font-size: 13px;
+      }
+      .quiz-opts {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        max-width: 600px;
+        width: 100%;
+      }
+      .quiz-opt {
+        background: rgba(167, 139, 250, 0.08);
+        border: 2px solid #444;
+        border-radius: 6px;
+        padding: 14px 18px;
+        cursor: pointer;
+        font-size: 15px;
+        transition: all 0.15s;
+      }
+      .quiz-opt:hover {
+        border-color: var(--purple);
+        background: rgba(167, 139, 250, 0.18);
+      }
+      .quiz-opt.correct-ans {
+        border-color: var(--green);
+        background: rgba(74, 222, 128, 0.15);
+        color: var(--green);
+      }
+      .quiz-opt.wrong-ans {
+        border-color: var(--red);
+        background: rgba(248, 113, 113, 0.12);
+        color: var(--red);
+      }
+
+      /* ── RESULT SCREEN ── */
+      #result-screen {
+        background: radial-gradient(
+          ellipse at 50% 30%,
+          #0f3460 0%,
+          #1a1a2e 70%
+        );
+        flex-direction: column;
+        gap: 20px;
+        padding: 20px;
+        text-align: center;
+      }
+      .result-title {
+        font-family: "Press Start 2P", monospace;
+        font-size: 18px;
+        color: var(--gold);
+        text-shadow: 0 0 20px var(--gold2);
+      }
+      .result-stars {
+        font-size: 48px;
+        letter-spacing: 8px;
+      }
+      .result-score {
+        font-family: "Press Start 2P", monospace;
+        font-size: 13px;
+        color: var(--teal);
+      }
+      .result-xp {
+        font-family: "Press Start 2P", monospace;
+        font-size: 10px;
+        color: var(--purple);
+      }
+      .result-vocab {
+        background: var(--panel);
+        border: 2px solid #333;
+        border-radius: 6px;
+        padding: 16px;
+        max-width: 500px;
+        width: 100%;
+        text-align: left;
+        max-height: 200px;
+        overflow-y: auto;
+      }
+      .result-vocab h3 {
+        font-family: "Press Start 2P", monospace;
+        font-size: 8px;
+        color: var(--gold);
+        margin-bottom: 12px;
+      }
+      .result-btns {
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .rpg-btn {
+        font-family: "Press Start 2P", monospace;
+        font-size: 10px;
+        padding: 14px 24px;
+        border: none;
+        cursor: pointer;
+        clip-path: polygon(
+          6px 0,
+          100% 0,
+          100% calc(100% - 6px),
+          calc(100% - 6px) 100%,
+          0 100%,
+          0 6px
+        );
+        transition: all 0.15s;
+      }
+      .rpg-btn:hover {
+        transform: scale(1.04);
+        filter: brightness(1.2);
+      }
+      .btn-gold {
+        background: var(--gold);
+        color: #000;
+      }
+      .btn-blue {
+        background: var(--blue);
+        color: #000;
+      }
+      .btn-red {
+        background: var(--red);
+        color: #000;
+      }
+
+      /* ── LEVEL UP MODAL ── */
+      .levelup-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 200;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(0, 0, 0, 0.7);
+        animation: fadeIn 0.3s;
+      }
+      .levelup-modal.hidden {
+        display: none;
+      }
+      .levelup-box {
+        background: var(--panel);
+        border: 3px solid var(--gold);
+        border-radius: 8px;
+        padding: 40px;
+        text-align: center;
+        animation: pop-in 0.4s cubic-bezier(0.17, 0.67, 0.34, 1.4);
+      }
+      @keyframes pop-in {
+        0% {
+          transform: scale(0.5);
+          opacity: 0;
+        }
+        100% {
+          transform: scale(1);
+          opacity: 1;
+        }
+      }
+      .levelup-title {
+        font-family: "Press Start 2P", monospace;
+        font-size: 20px;
+        color: var(--gold);
+        margin-bottom: 8px;
+        text-shadow: 0 0 30px var(--gold2);
+      }
+      .levelup-level {
+        font-family: "Press Start 2P", monospace;
+        font-size: 40px;
+        color: var(--teal);
+      }
+      .levelup-msg {
+        font-size: 14px;
+        color: var(--text-dim);
+        margin: 12px 0;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+        }
+        to {
+          opacity: 1;
+        }
+      }
+
+      /* ── NPC SELECT PANEL ── */
+      .npc-select {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        padding: 10px 0 4px;
+        flex-shrink: 0;
+      }
+      .npc-select-btn {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+        cursor: pointer;
+        padding: 8px 12px;
+        border: 2px solid transparent;
+        border-radius: 6px;
+        transition: all 0.15s;
+        background: rgba(255, 255, 255, 0.04);
+      }
+      .npc-select-btn:hover,
+      .npc-select-btn.active {
+        border-color: var(--gold);
+        background: rgba(245, 197, 24, 0.1);
+      }
+      .npc-select-btn span:first-child {
+        font-size: 28px;
+      }
+      .npc-select-btn span:last-child {
+        font-family: "Press Start 2P", monospace;
+        font-size: 7px;
+        color: var(--text-dim);
+      }
+      .npc-select-btn.active span:last-child {
+        color: var(--gold);
+      }
+
+      /* progress text */
+      .prog-text {
+        font-family: "Press Start 2P", monospace;
+        font-size: 8px;
+        color: var(--text-dim);
+        text-align: center;
+        padding: 4px 0;
+        flex-shrink: 0;
+      }
+
+      /* particle */
+      .particle {
+        position: fixed;
+        pointer-events: none;
+        font-size: 20px;
+        z-index: 300;
+        animation: float-up 1s ease-out forwards;
+      }
+      @keyframes float-up {
+        0% {
+          opacity: 1;
+          transform: translateY(0) scale(1);
+        }
+        100% {
+          opacity: 0;
+          transform: translateY(-80px) scale(1.5);
+        }
+      }
+
+      /* scrollbar */
+      ::-webkit-scrollbar {
+        width: 4px;
+      }
+      ::-webkit-scrollbar-track {
+        background: #111;
+      }
+      ::-webkit-scrollbar-thumb {
+        background: #444;
+        border-radius: 2px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="stars"></div>
+
+    <!-- ══ TITLE SCREEN ══ -->
+    <div class="screen" id="title-screen">
+      <div class="hero-sprite">🧙</div>
+      <div class="title-art">ENGLISH<br />QUEST</div>
+      <div class="title-sub">★ belajar bahasa inggris ★</div>
+      <p
+        style="
+          color: var(--text-dim);
+          font-size: 13px;
+          margin-bottom: 30px;
+          text-align: center;
+          max-width: 380px;
+          line-height: 1.7;
+        "
+      >
+        Jelajahi 5 dunia, bicara dengan NPC, dan kuasai percakapan Bahasa
+        Inggris!
+      </p>
+      <button class="start-btn" onclick="startGame()">
+        ▶ MULAI PETUALANGAN
+      </button>
+    </div>
+
+    <!-- ══ STATS BAR ══ -->
+    <div class="stats-bar hidden" id="stats-bar">
+      <span class="stat-item">
+        <span style="font-size: 14px">❤️</span>
+        <div class="stat-bar-wrap">
+          <div
+            class="stat-bar-fill hp-fill"
+            id="hp-bar"
+            style="width: 100%"
+          ></div>
+        </div>
+        <span class="stat-val" id="hp-val">100</span>
+      </span>
+      <span class="stat-item">
+        <span style="font-size: 14px">⭐</span>
+        <div class="stat-bar-wrap">
+          <div
+            class="stat-bar-fill xp-fill"
+            id="xp-bar"
+            style="width: 0%"
+          ></div>
+        </div>
+        <span class="stat-val" id="xp-val">0</span>
+      </span>
+      <span class="stat-item">
+        <span style="font-size: 14px">🪙</span>
+        <span class="coins" id="coins-val">0</span>
+      </span>
+      <span class="stat-item">
+        <span style="font-size: 14px">🏅</span>
+        <span class="stat-val" id="lvl-val">Lv.1</span>
+      </span>
+      <span class="loc-badge" id="loc-badge">🗺️ PETA</span>
+      <button
+        style="
+          background: none;
+          border: 1px solid #555;
+          color: var(--text-dim);
+          font-family: &quot;Press Start 2P&quot;, monospace;
+          font-size: 7px;
+          padding: 4px 8px;
+          cursor: pointer;
+          border-radius: 3px;
+        "
+        onclick="goMap()"
+      >
+        PETA
+      </button>
+    </div>
+
+    <!-- ══ MAP SCREEN ══ -->
+    <div class="screen hidden" id="map-screen">
+      <div class="map-title">🗺️ PILIH LOKASI</div>
+      <div class="map-grid" id="map-grid"></div>
+    </div>
+
+    <!-- ══ GAME SCREEN ══ -->
+    <div class="screen hidden" id="game-screen">
+      <div class="scene-wrapper" id="scene-wrapper">
+        <div class="scene-banner" id="scene-banner">📍 LOKASI</div>
+
+        <!-- NPC select -->
+        <div class="npc-select" id="npc-select"></div>
+
+        <!-- Scene art -->
+        <div class="scene-art" id="scene-art">
+          <div class="scene-bg-text" id="scene-bg-emoji"></div>
+          <div class="npc-wrap" id="npc-wrap">
+            <div class="npc-name-tag" id="npc-name-tag">NPC</div>
+            <div class="npc-sprite" id="npc-sprite">🧑</div>
+          </div>
+          <div class="player-sprite">🧙</div>
+        </div>
+
+        <!-- Progress -->
+        <div class="prog-text" id="prog-text">Dialog 1 / 5</div>
+
+        <!-- Dialog -->
+        <div class="dialog-box">
+          <div class="dialog-speaker" id="dialog-speaker">NPC</div>
+          <div class="dialog-text" id="dialog-text">...</div>
+        </div>
+
+        <!-- Feedback -->
+        <div class="feedback-bar hidden" id="feedback-bar">✓</div>
+
+        <!-- Choices / Input -->
+        <div class="choices" id="choices"></div>
+        <div class="input-area hidden" id="input-area">
+          <input
+            type="text"
+            id="player-input"
+            placeholder="Ketik jawaban kamu..."
+          />
+          <button class="send-btn" onclick="submitInput()">KIRIM</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ QUIZ SCREEN ══ -->
+    <div class="screen hidden" id="quiz-screen">
+      <div class="quiz-header" id="quiz-header">🧩 QUIZ WAKTU!</div>
+      <div class="quiz-q" id="quiz-q"></div>
+      <div class="quiz-opts" id="quiz-opts"></div>
+    </div>
+
+    <!-- ══ RESULT SCREEN ══ -->
+    <div class="screen hidden" id="result-screen">
+      <div class="result-title" id="result-title">LOKASI SELESAI!</div>
+      <div class="result-stars" id="result-stars">⭐⭐⭐</div>
+      <div class="result-score" id="result-score">SKOR: 100</div>
+      <div class="result-xp" id="result-xp">+50 XP +30 KOIN</div>
+      <div class="result-vocab">
+        <h3>📚 KOSAKATA DIPELAJARI</h3>
+        <div id="result-vocab-list"></div>
+      </div>
+      <div class="result-btns">
+        <button class="rpg-btn btn-gold" onclick="goMap()">🗺️ PETA</button>
+        <button class="rpg-btn btn-blue" onclick="replayLocation()">
+          🔄 ULANG
+        </button>
+      </div>
+    </div>
+
+    <!-- ══ VOCAB PANEL ══ -->
+    <button
+      class="vocab-toggle hidden"
+      id="vocab-toggle"
+      onclick="toggleVocab()"
+    >
+      📖 VOCAB
+    </button>
+    <div class="vocab-panel" id="vocab-panel">
+      <div class="vocab-title">📖 KOSAKATA</div>
+      <div id="vocab-list"></div>
+    </div>
+
+    <!-- ══ LEVEL UP MODAL ══ -->
+    <div class="levelup-modal hidden" id="levelup-modal">
+      <div class="levelup-box">
+        <div class="levelup-title">LEVEL UP! 🎉</div>
+        <div class="levelup-level" id="levelup-num">2</div>
+        <div class="levelup-msg">Kamu semakin jago Bahasa Inggris!</div>
+        <button class="rpg-btn btn-gold" onclick="closeLevelup()">
+          LANJUT ▶
+        </button>
+      </div>
+    </div>
+
+    <script>
+      // ══════════════════════════════════════════════
+      //  GAME DATA
+      // ══════════════════════════════════════════════
+      const LOCATIONS = [
+        {
+          id: "school",
+          name: "SEKOLAH",
+          icon: "🏫",
+          bg: "🏫",
+          color: "#60a5fa",
+          minLevel: 1,
+          npcs: [
+            {
+              id: "teacher",
+              name: "Bu Guru",
+              sprite: "👩‍🏫",
+              title: "GURU",
+              dialogs: [
+                {
+                  speaker: "Bu Guru (Ms. Sarah)",
+                  en: "Good morning, class! Are you ready to learn today?",
+                  id: "Selamat pagi, kelas! Apakah kalian siap belajar hari ini?",
+                  type: "choice",
+                  choices: [
+                    {
+                      en: "Good morning, Ms. Sarah! Yes, I am ready!",
+                      id: "Selamat pagi Bu! Ya, saya siap!",
+                      correct: true,
+                    },
+                    {
+                      en: "I want to go home.",
+                      id: "Saya mau pulang.",
+                      correct: false,
+                    },
+                    {
+                      en: "I don't understand.",
+                      id: "Saya tidak mengerti.",
+                      correct: false,
+                    },
+                  ],
+                  vocab: [
+                    {
+                      en: "Good morning",
+                      id: "Selamat pagi",
+                      ex: "Good morning, teacher!",
+                    },
+                  ],
+                },
+                {
+                  speaker: "Bu Guru (Ms. Sarah)",
+                  en: "Please open your book to page ten.",
+                  id: "Tolong buka buku kalian di halaman sepuluh.",
+                  type: "choice",
+                  choices: [
+                    { en: "Yes, Ms. Sarah.", id: "Baik, Bu.", correct: true },
+                    {
+                      en: "My book is at home.",
+                      id: "Buku saya ada di rumah.",
+                      correct: false,
+                    },
+                    { en: "What page?", id: "Halaman berapa?", correct: true },
+                  ],
+                  vocab: [
+                    {
+                      en: "Open your book",
+                      id: "Buka buku",
+                      ex: "Please open your book.",
+                    },
+                  ],
+                },
+                {
+                  speaker: "Bu Guru (Ms. Sarah)",
+                  en: "Can you answer question number five?",
+                  id: "Bisakah kamu menjawab soal nomor lima?",
+                  type: "choice",
+                  choices: [
+                    {
+                      en: "Yes, I can. The answer is...",
+                      id: "Ya, bisa. Jawabannya adalah...",
+                      correct: true,
+                    },
+                    {
+                      en: "I don't know, sorry.",
+                      id: "Saya tidak tahu, maaf.",
+                      correct: true,
+                    },
+                    {
+                      en: "No, I cannot.",
+                      id: "Tidak, saya tidak bisa.",
+                      correct: false,
+                    },
+                  ],
+                  vocab: [
+                    {
+                      en: "Can you answer?",
+                      id: "Bisakah kamu menjawab?",
+                      ex: "Can you answer this question?",
+                    },
+                  ],
+                },
+              ],
+            },
+            {
+              id: "student",
+              name: "Budi (Teman)",
+              sprite: "👦",
+              title: "TEMAN SEKELAS",
+              dialogs: [
+                {
+                  speaker: "Budi",
+                  en: "Hey! Did you finish the homework last night?",
+                  id: "Hey! Apakah kamu sudah mengerjakan PR semalam?",
+                  type: "choice",
+                  choices: [
+                    {
+                      en: "Yes, I finished it. It was difficult!",
+                      id: "Sudah, lumayan susah!",
+                      correct: true,
+                    },
+                    { en: "What homework?", id: "PR apa?", correct: true },
+                    {
+                      en: "I don't go to school.",
+                      id: "Saya tidak sekolah.",
+                      correct: false,
+                    },
+                  ],
+                  vocab: [
+                    {
+                      en: "Did you finish?",
+                      id: "Sudah selesai?",
+                      ex: "Did you finish the homework?",
+                    },
+                  ],
+                },
+                {
+                  speaker: "Budi",
+                  en: "Can I borrow your pencil? I forgot mine.",
+                  id: "Boleh pinjam pensilmu? Aku lupa bawa.",
+                  type: "choice",
+                  choices: [
+                    {
+                      en: "Sure, here you go!",
+                      id: "Boleh, ini!",
+                      correct: true,
+                    },
+                    {
+                      en: "Sorry, I only have one.",
+                      id: "Maaf, aku cuma punya satu.",
+                      correct: true,
+                    },
+                    { en: "Go away!", id: "Pergi!", correct: false },
+                  ],
+                  vocab: [
+                    {
+                      en: "Can I borrow?",
+                      id: "Boleh pinjam?",
+                      ex: "Can I borrow your pen?",
+                    },
+                  ],
+                },
+                {
+                  speaker: "Budi",
+                  en: "What do you want to be when you grow up?",
+                  id: "Kamu mau jadi apa kalau sudah besar?",
+                  type: "choice",
+                  choices: [
+                    {
+                      en: "I want to be a doctor.",
+                      id: "Saya ingin jadi dokter.",
+                      correct: true,
+                    },
+                    {
+                      en: "I want to be a teacher.",
+                      id: "Saya ingin jadi guru.",
+                      correct: true,
+                    },
+                    {
+                      en: "I am already big.",
+                      id: "Saya sudah besar.",
+                      correct: false,
+                    },
+                  ],
+                  vocab: [
+                    {
+                      en: "I want to be",
+                      id: "Saya ingin menjadi",
+                      ex: "I want to be a pilot.",
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        {
+          id: "cafe",
+          name: "KAFE",
+          icon: "☕",
+          bg: "☕",
+          color: "#fb923c",
+          minLevel: 1,
+          npcs: [
+            {
+              id: "barista",
+              name: "Barista Rina",
+              sprite: "👩‍🍳",
+              title: "BARISTA",
+              dialogs: [
+                {
+                  speaker: "Barista Rina",
+                  en: "Welcome! What would you like to order?",
+                  id: "Selamat datang! Mau pesan apa?",
+                  type: "choice",
+                  choices: [
+                    {
+                      en: "I would like a hot chocolate, please.",
+                      id: "Saya mau coklat panas, tolong.",
+                      correct: true,
+                    },
+                    {
+                      en: "One coffee, please.",
+                      id: "Satu kopi, tolong.",
+                      correct: true,
+                    },
+                    {
+                      en: "I am not hungry.",
+                      id: "Saya tidak lapar.",
+                      correct: false,
+                    },
+                  ],
+                  vocab: [
+                    {
+                      en: "I would like",
+                      id: "Saya mau / Saya ingin",
+                      ex: "I would like a glass of water.",
+                    },
+                  ],
+                },
+                {
+                  speaker: "Barista Rina",
+                  en: "Would you like that hot or iced?",
+                  id: "Mau yang panas atau dingin (es)?",
+                  type: "choice",
+                  choices: [
+                    {
+                      en: "Hot, please.",
+                      id: "Yang panas, tolong.",
+                      correct: true,
+                    },
+                    {
+                      en: "Iced, please.",
+                      id: "Yang dingin/es, tolong.",
+                      correct: true,
+                    },
+                    {
+                      en: "I want water.",
+                      id: "Saya mau air.",
+                      correct: false,
+                    },
+                  ],
+                  vocab: [
+                    {
+                      en: "Hot / Iced",
+                      id: "Panas / Dingin (es)",
+                      ex: "Iced coffee, please.",
+                    },
+                  ],
+                },
+                {
+                  speaker: "Barista Rina",
+                  en: "That will be fifteen thousand rupiah, please.",
+                  id: "Harganya lima belas ribu rupiah.",
+                  type: "choice",
+                  choices: [
+                    {
+                      en: "Here you go. Thank you!",
+                      id: "Ini, terima kasih!",
+                      correct: true,
+                    },
+                    {
+                      en: "That's too expensive!",
+                      id: "Itu terlalu mahal!",
+                      correct: true,
+                    },
+                    {
+                      en: "I don't have money.",
+                      id: "Saya tidak punya uang.",
+                      correct: false,
+                    },
+                  ],
+                  vocab: [
+                    {
+                      en: "Here you go",
+                      id: "Ini (sambil menyerahkan sesuatu)",
+                      ex: "Here you go, keep the change.",
+                    },
+                  ],
+                },
+              ],
+            },
+            {
+              id: "foreigner",
+              name: "Tom (Orang Asing)",
+              sprite: "👨‍🦱",
+              title: "ORANG ASING",
+              dialogs: [
+                {
+                  speaker: "Tom (Tourist from UK)",
+                  en: "Excuse me, is this seat taken?",
+                  id: "Permisi, apakah kursi ini sudah ditempati?",
+                  type: "choice",
+                  choices: [
+                    {
+                      en: "No, please sit down!",
+                      id: "Tidak, silakan duduk!",
+                      correct: true,
+                    },
+                    {
+                      en: "Yes, my friend is sitting there.",
+                      id: "Iya, teman saya mau duduk di sana.",
+                      correct: true,
+                    },
+                    {
+                      en: "I don't speak English.",
+                      id: "Saya tidak bisa bahasa Inggris.",
+                      correct: false,
+                    },
+                  ],
+                  vocab: [
+                    {
+                      en: "Is this seat taken?",
+                      id: "Apakah kursi ini sudah ada yang duduki?",
+                      ex: "Excuse me, is this seat taken?",
+                    },
+                  ],
+                },
+                {
+                  speaker: "Tom",
+                  en: "Where are you from? You speak English very well!",
+                  id: "Kamu dari mana? Kamu bicara bahasa Inggris dengan sangat baik!",
+                  type: "choice",
+                  choices: [
+                    {
+                      en: "I am from Indonesia. Thank you so much!",
+                      id: "Saya dari Indonesia. Terima kasih banyak!",
+                      correct: true,
+                    },
+                    {
+                      en: "I am still learning English.",
+                      id: "Saya masih belajar bahasa Inggris.",
+                      correct: true,
+                    },
+                    {
+                      en: "I don't know.",
+                      id: "Saya tidak tahu.",
+                      correct: false,
+                    },
+                  ],
+                  vocab: [
+                    {
+                      en: "Where are you from?",
+                      id: "Kamu dari mana?",
+                      ex: "I am from Jakarta.",
+                    },
+                  ],
+                },
+                {
+                  speaker: "Tom",
+                  en: "Can you recommend a good place to visit in Indonesia?",
+                  id: "Bisakah kamu merekomendasikan tempat wisata bagus di Indonesia?",
+                  type: "choice",
+                  choices: [
+                    {
+                      en: "Yes! You should visit Bali. It is beautiful!",
+                      id: "Tentu! Kamu harus ke Bali, indah sekali!",
+                      correct: true,
+                    },
+                    {
+                      en: "Yogyakarta is also amazing!",
+                      id: "Yogyakarta juga luar biasa!",
+                      correct: true,
+                    },
+                    {
+                      en: "Indonesia is not interesting.",
+                      id: "Indonesia tidak menarik.",
+                      correct: false,
+                    },
+                  ],
+                  vocab: [
+                    {
+                      en: "You should visit",
+                      id: "Kamu sebaiknya mengunjungi",
+                      ex: "You should visit Komodo Island.",
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        {
+          id: "home",
+          name: "RUMAH",
+          icon: "🏠",
+          bg: "🏠",
+          color: "#4ade80",
+          minLevel: 1,
+          npcs: [
+            {
+              id: "mom",
+              name: "Ibu",
+              sprite: "👩",
+              title: "IBU",
+              dialogs: [
+                {
+                  speaker: "Ibu (Mom)",
+                  en: "Good evening! How was your day at school?",
+                  id: "Selamat sore! Bagaimana hari kamu di sekolah?",
+                  type: "choice",
+                  choices: [
+                    {
+                      en: "It was great! I learned a lot today.",
+                      id: "Menyenangkan! Saya belajar banyak hari ini.",
+                      correct: true,
+                    },
+                    {
+                      en: "It was tiring but fun.",
+                      id: "Capek tapi menyenangkan.",
+                      correct: true,
+                    },
+                    {
+                      en: "I didn't go to school.",
+                      id: "Saya tidak pergi sekolah.",
+                      correct: false,
+                    },
+                  ],
+                  vocab: [
+                    {
+                      en: "How was your day?",
+                      id: "Bagaimana harimu?",
+                      ex: "How was your day at work?",
+                    },
+                  ],
+                },
+                {
+                  speaker: "Ibu (Mom)",
+                  en: "Are you hungry? Dinner is ready!",
+                  id: "Apakah kamu lapar? Makan malam sudah siap!",
+                  type: "choice",
+                  choices: [
+                    {
+                      en: "Yes, I am very hungry! Thank you, Mom.",
+                      id: "Iya, lapar banget! Terima kasih, Bu.",
+                      correct: true,
+                    },
+                    {
+                      en: "Not yet, I will eat later.",
+                      id: "Belum, nanti aja makan.",
+                      correct: true,
+                    },
+                    {
+                      en: "I don't like food.",
+                      id: "Saya tidak suka makanan.",
+                      correct: false,
+                    },
+                  ],
+                  vocab: [
+                    {
+                      en: "Are you hungry?",
+                      id: "Apakah kamu lapar?",
+                      ex: "I am so hungry right now!",
+                    },
+                  ],
+                },
+                {
+                  speaker: "Ibu (Mom)",
+                  en: "Did you finish all your homework?",
+                  id: "Apakah semua PR kamu sudah selesai?",
+                  type: "choice",
+                  choices: [
+                    {
+                      en: "Yes, I finished everything!",
+                      id: "Sudah, semua sudah selesai!",
+                      correct: true,
+                    },
+                    {
+                      en: "Almost done, just a little more.",
+                      id: "Hampir selesai, tinggal sedikit lagi.",
+                      correct: true,
+                    },
+                    {
+                      en: "I have no homework.",
+                      id: "Saya tidak punya PR.",
+                      correct: false,
+                    },
+                  ],
+                  vocab: [
+                    {
+                      en: "Almost done",
+                      id: "Hampir selesai",
+                      ex: "I am almost done with my homework.",
+                    },
+                  ],
+                },
+              ],
+            },
+            {
+              id: "dad",
+              name: "Ayah",
+              sprite: "👨",
+              title: "AYAH",
+              dialogs: [
+                {
+                  speaker: "Ayah (Dad)",
+                  en: "Hey! What are you doing?",
+                  id: "Hey! Sedang apa kamu?",
+                  type: "choice",
+                  choices: [
+                    {
+                      en: "I am studying English, Dad!",
+                      id: "Saya sedang belajar bahasa Inggris, Yah!",
+                      correct: true,
+                    },
+                    {
+                      en: "I am watching TV.",
+                      id: "Saya sedang nonton TV.",
+                      correct: true,
+                    },
+                    { en: "Nothing.", id: "Tidak ada.", correct: false },
+                  ],
+                  vocab: [
+                    {
+                      en: "I am studying",
+                      id: "Saya sedang belajar",
+                      ex: "I am studying for the exam.",
+                    },
+                  ],
+                },
+                {
+                  speaker: "Ayah (Dad)",
+                  en: "What is your favorite subject in school?",
+                  id: "Apa mata pelajaran favoritmu di sekolah?",
+                  type: "choice",
+                  choices: [
+                    {
+                      en: "My favorite subject is English!",
+                      id: "Pelajaran favorit saya adalah Bahasa Inggris!",
+                      correct: true,
+                    },
+                    {
+                      en: "I love Mathematics and Science.",
+                      id: "Saya suka Matematika dan IPA.",
+                      correct: true,
+                    },
+                    {
+                      en: "I hate school.",
+                      id: "Saya benci sekolah.",
+                      correct: false,
+                    },
+                  ],
+                  vocab: [
+                    {
+                      en: "My favorite subject",
+                      id: "Mata pelajaran favorit saya",
+                      ex: "My favorite subject is Art.",
+                    },
+                  ],
+                },
+                {
+                  speaker: "Ayah (Dad)",
+                  en: "Can you help me set the table for dinner?",
+                  id: "Bisakah kamu bantu menata meja untuk makan malam?",
+                  type: "choice",
+                  choices: [
+                    {
+                      en: "Of course! I'll do it right now.",
+                      id: "Tentu! Saya akan melakukannya sekarang.",
+                      correct: true,
+                    },
+                    {
+                      en: "Sure, give me a minute.",
+                      id: "Boleh, tunggu sebentar.",
+                      correct: true,
+                    },
+                    {
+                      en: "No, I am busy.",
+                      id: "Tidak, saya sibuk.",
+                      correct: false,
+                    },
+                  ],
+                  vocab: [
+                    {
+                      en: "Of course!",
+                      id: "Tentu saja!",
+                      ex: "Of course, I can help you!",
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        {
+          id: "neighborhood",
+          name: "LINGKUNGAN",
+          icon: "🌳",
+          bg: "🌳",
+          color: "#2dd4bf",
+          minLevel: 2,
+          npcs: [
+            {
+              id: "friend",
+              name: "Dani (Teman)",
+              sprite: "🧒",
+              title: "TEMAN BERMAIN",
+              dialogs: [
+                {
+                  speaker: "Dani",
+                  en: "Hi! Do you want to play football with us?",
+                  id: "Hai! Mau main sepak bola bareng kami?",
+                  type: "choice",
+                  choices: [
+                    {
+                      en: "Yes! I love playing football!",
+                      id: "Mau! Saya suka main sepak bola!",
+                      correct: true,
+                    },
+                    {
+                      en: "Sorry, I can't today. Maybe tomorrow?",
+                      id: "Maaf, hari ini tidak bisa. Mungkin besok?",
+                      correct: true,
+                    },
+                    {
+                      en: "Football is boring.",
+                      id: "Sepak bola membosankan.",
+                      correct: false,
+                    },
+                  ],
+                  vocab: [
+                    {
+                      en: "Do you want to...?",
+                      id: "Apakah kamu mau...?",
+                      ex: "Do you want to play games?",
+                    },
+                  ],
+                },
+                {
+                  speaker: "Dani",
+                  en: "Which team do you support?",
+                  id: "Tim mana yang kamu dukung?",
+                  type: "choice",
+                  choices: [
+                    {
+                      en: "I support the Indonesian national team!",
+                      id: "Saya mendukung timnas Indonesia!",
+                      correct: true,
+                    },
+                    {
+                      en: "I don't watch football.",
+                      id: "Saya tidak nonton sepak bola.",
+                      correct: true,
+                    },
+                    {
+                      en: "I don't have a team.",
+                      id: "Saya tidak punya tim.",
+                      correct: false,
+                    },
+                  ],
+                  vocab: [
+                    {
+                      en: "I support",
+                      id: "Saya mendukung",
+                      ex: "I support Manchester United.",
+                    },
+                  ],
+                },
+                {
+                  speaker: "Dani",
+                  en: "Let's meet here at three o'clock tomorrow, okay?",
+                  id: "Kita ketemu di sini jam tiga besok, ya?",
+                  type: "choice",
+                  choices: [
+                    {
+                      en: "Sure! See you tomorrow at three!",
+                      id: "Oke! Sampai besok jam tiga!",
+                      correct: true,
+                    },
+                    {
+                      en: "I'll try my best to come.",
+                      id: "Saya akan berusaha datang.",
+                      correct: true,
+                    },
+                    {
+                      en: "I don't want to.",
+                      id: "Saya tidak mau.",
+                      correct: false,
+                    },
+                  ],
+                  vocab: [
+                    {
+                      en: "See you tomorrow",
+                      id: "Sampai besok",
+                      ex: "Great, see you tomorrow!",
+                    },
+                  ],
+                },
+              ],
+            },
+            {
+              id: "neighbor",
+              name: "Pak Hendra (Tetangga)",
+              sprite: "🧓",
+              title: "TETANGGA",
+              dialogs: [
+                {
+                  speaker: "Pak Hendra",
+                  en: "Good afternoon! Are you coming home from school?",
+                  id: "Selamat siang! Baru pulang sekolah?",
+                  type: "choice",
+                  choices: [
+                    {
+                      en: "Yes, Pak Hendra. I just got home.",
+                      id: "Iya, Pak Hendra. Baru pulang.",
+                      correct: true,
+                    },
+                    {
+                      en: "Good afternoon! Yes, I am.",
+                      id: "Selamat siang! Iya, Pak.",
+                      correct: true,
+                    },
+                    {
+                      en: "I don't go to school.",
+                      id: "Saya tidak sekolah.",
+                      correct: false,
+                    },
+                  ],
+                  vocab: [
+                    {
+                      en: "Just got home",
+                      id: "Baru pulang",
+                      ex: "I just got home from the market.",
+                    },
+                  ],
+                },
+                {
+                  speaker: "Pak Hendra",
+                  en: "Are you studying English? That is very good!",
+                  id: "Kamu belajar bahasa Inggris? Bagus sekali!",
+                  type: "choice",
+                  choices: [
+                    {
+                      en: "Yes! I practice every day.",
+                      id: "Iya! Saya berlatih setiap hari.",
+                      correct: true,
+                    },
+                    {
+                      en: "Thank you, I am trying my best!",
+                      id: "Terima kasih, saya berusaha sebaik mungkin!",
+                      correct: true,
+                    },
+                    {
+                      en: "English is too hard.",
+                      id: "Bahasa Inggris terlalu susah.",
+                      correct: false,
+                    },
+                  ],
+                  vocab: [
+                    {
+                      en: "I practice every day",
+                      id: "Saya berlatih setiap hari",
+                      ex: "I practice piano every day.",
+                    },
+                  ],
+                },
+                {
+                  speaker: "Pak Hendra",
+                  en: "Please say hello to your parents for me!",
+                  id: "Tolong sampaikan salam saya untuk orang tuamu!",
+                  type: "choice",
+                  choices: [
+                    {
+                      en: "Of course! I will tell them!",
+                      id: "Tentu! Akan saya sampaikan!",
+                      correct: true,
+                    },
+                    {
+                      en: "Sure, Pak Hendra. Thank you!",
+                      id: "Baik, Pak Hendra. Terima kasih!",
+                      correct: true,
+                    },
+                    { en: "No, I won't.", id: "Tidak mau.", correct: false },
+                  ],
+                  vocab: [
+                    {
+                      en: "Say hello to",
+                      id: "Sampaikan salam untuk",
+                      ex: "Please say hello to your family.",
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+        {
+          id: "market",
+          name: "PASAR",
+          icon: "🛒",
+          bg: "🛒",
+          color: "#f472b6",
+          minLevel: 3,
+          npcs: [
+            {
+              id: "vendor",
+              name: "Bu Sari (Penjual)",
+              sprite: "👩‍🦳",
+              title: "PENJUAL",
+              dialogs: [
+                {
+                  speaker: "Bu Sari",
+                  en: "Hello! What are you looking for today?",
+                  id: "Halo! Cari apa hari ini?",
+                  type: "choice",
+                  choices: [
+                    {
+                      en: "I am looking for fresh vegetables.",
+                      id: "Saya cari sayur segar.",
+                      correct: true,
+                    },
+                    {
+                      en: "Do you have mangoes?",
+                      id: "Ada mangga tidak?",
+                      correct: true,
+                    },
+                    {
+                      en: "I am just looking around.",
+                      id: "Saya cuma lihat-lihat.",
+                      correct: true,
+                    },
+                  ],
+                  vocab: [
+                    {
+                      en: "I am looking for",
+                      id: "Saya sedang mencari",
+                      ex: "I am looking for a red shirt.",
+                    },
+                  ],
+                },
+                {
+                  speaker: "Bu Sari",
+                  en: "How many kilograms do you need?",
+                  id: "Butuh berapa kilogram?",
+                  type: "choice",
+                  choices: [
+                    {
+                      en: "I need one kilogram, please.",
+                      id: "Butuh satu kilogram, tolong.",
+                      correct: true,
+                    },
+                    {
+                      en: "Half a kilogram is enough.",
+                      id: "Setengah kilogram cukup.",
+                      correct: true,
+                    },
+                    {
+                      en: "I don't know.",
+                      id: "Saya tidak tahu.",
+                      correct: false,
+                    },
+                  ],
+                  vocab: [
+                    {
+                      en: "How many / How much",
+                      id: "Berapa banyak",
+                      ex: "How many apples do you want?",
+                    },
+                  ],
+                },
+                {
+                  speaker: "Bu Sari",
+                  en: "Can you give me a discount? It is a bit expensive.",
+                  id: "Bisakah kasih diskon? Agak mahal.",
+                  type: "choice",
+                  choices: [
+                    {
+                      en: "Excuse me, can I get a discount?",
+                      id: "Permisi, bisa dapat diskon?",
+                      correct: true,
+                    },
+                    {
+                      en: "That's okay, I will take it.",
+                      id: "Tidak apa-apa, saya ambil.",
+                      correct: true,
+                    },
+                    {
+                      en: "I will not buy it.",
+                      id: "Saya tidak jadi beli.",
+                      correct: false,
+                    },
+                  ],
+                  vocab: [
+                    {
+                      en: "Can I get a discount?",
+                      id: "Bisakah dapat diskon?",
+                      ex: "Can I get a discount if I buy two?",
+                    },
+                  ],
+                },
+              ],
+            },
+            {
+              id: "shopper",
+              name: "Lina (Pembeli)",
+              sprite: "👧",
+              title: "PEMBELI",
+              dialogs: [
+                {
+                  speaker: "Lina",
+                  en: "Excuse me, do you know where the bread section is?",
+                  id: "Permisi, kamu tahu di mana bagian roti?",
+                  type: "choice",
+                  choices: [
+                    {
+                      en: "Yes! It is in aisle three, over there.",
+                      id: "Tahu! Di lorong tiga, di sana.",
+                      correct: true,
+                    },
+                    {
+                      en: "Sorry, I don't know either.",
+                      id: "Maaf, saya juga tidak tahu.",
+                      correct: true,
+                    },
+                    {
+                      en: "I don't care.",
+                      id: "Saya tidak peduli.",
+                      correct: false,
+                    },
+                  ],
+                  vocab: [
+                    {
+                      en: "Do you know where?",
+                      id: "Apakah kamu tahu di mana?",
+                      ex: "Do you know where the exit is?",
+                    },
+                  ],
+                },
+                {
+                  speaker: "Lina",
+                  en: "This fruit looks delicious! Have you tried it before?",
+                  id: "Buah ini kelihatannya enak! Kamu pernah mencobanya?",
+                  type: "choice",
+                  choices: [
+                    {
+                      en: "Yes! It tastes really sweet and fresh.",
+                      id: "Pernah! Rasanya manis dan segar.",
+                      correct: true,
+                    },
+                    {
+                      en: "No, but I want to try it!",
+                      id: "Belum, tapi saya ingin mencobanya!",
+                      correct: true,
+                    },
+                    {
+                      en: "It looks bad.",
+                      id: "Kelihatannya jelek.",
+                      correct: false,
+                    },
+                  ],
+                  vocab: [
+                    {
+                      en: "Have you tried?",
+                      id: "Apakah kamu pernah mencoba?",
+                      ex: "Have you tried rendang before?",
+                    },
+                  ],
+                },
+                {
+                  speaker: "Lina",
+                  en: "It was nice talking to you! See you around!",
+                  id: "Senang ngobrol denganmu! Sampai jumpa!",
+                  type: "choice",
+                  choices: [
+                    {
+                      en: "Same here! Take care!",
+                      id: "Sama-sama! Hati-hati!",
+                      correct: true,
+                    },
+                    {
+                      en: "Nice meeting you too!",
+                      id: "Senang bertemu kamu juga!",
+                      correct: true,
+                    },
+                    {
+                      en: "Goodbye forever.",
+                      id: "Selamat tinggal selamanya.",
+                      correct: false,
+                    },
+                  ],
+                  vocab: [
+                    {
+                      en: "Take care!",
+                      id: "Hati-hati! / Jaga diri!",
+                      ex: "Goodbye and take care!",
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ];
+
+      const QUIZZES = {
+        school: [
+          {
+            q: 'Apa artinya "Good morning"?',
+            id: "Good morning",
+            opts: [
+              "Selamat pagi",
+              "Selamat siang",
+              "Selamat malam",
+              "Selamat tidur",
+            ],
+            correct: 0,
+          },
+          {
+            q: 'Bagaimana mengatakan "Boleh pinjam pensilmu?" dalam Bahasa Inggris?',
+            id: "",
+            opts: [
+              "Can I borrow your pencil?",
+              "Give me your pencil.",
+              "Where is the pencil?",
+              "I have a pencil.",
+            ],
+            correct: 0,
+          },
+          {
+            q: '"I want to be a doctor" artinya...',
+            id: "",
+            opts: [
+              "Saya ingin jadi dokter",
+              "Saya tidak suka dokter",
+              "Dokter itu mahal",
+              "Pergi ke dokter",
+            ],
+            correct: 0,
+          },
+        ],
+        cafe: [
+          {
+            q: "Bagaimana memesan sesuatu dengan sopan?",
+            id: "",
+            opts: ["I would like...", "Give me...", "I want NOW!", "Bring me!"],
+            correct: 0,
+          },
+          {
+            q: '"Where are you from?" artinya...',
+            id: "",
+            opts: [
+              "Kamu dari mana?",
+              "Mau ke mana?",
+              "Siapa namamu?",
+              "Berapa umurmu?",
+            ],
+            correct: 0,
+          },
+          {
+            q: '"You should visit Bali" artinya...',
+            id: "",
+            opts: [
+              "Kamu sebaiknya mengunjungi Bali",
+              "Bali sangat jauh",
+              "Aku dari Bali",
+              "Bali itu mahal",
+            ],
+            correct: 0,
+          },
+        ],
+        home: [
+          {
+            q: '"How was your day?" artinya...',
+            id: "",
+            opts: [
+              "Bagaimana harimu?",
+              "Berapa harinya?",
+              "Hari apa ini?",
+              "Liburan berapa hari?",
+            ],
+            correct: 0,
+          },
+          {
+            q: 'Bagaimana mengatakan "Tentu saja!" dalam Bahasa Inggris?',
+            id: "",
+            opts: ["Of course!", "Maybe!", "Never!", "I think not."],
+            correct: 0,
+          },
+          {
+            q: '"I am studying" artinya...',
+            id: "",
+            opts: [
+              "Saya sedang belajar",
+              "Saya sudah belajar",
+              "Saya tidak belajar",
+              "Besok saya belajar",
+            ],
+            correct: 0,
+          },
+        ],
+        neighborhood: [
+          {
+            q: '"Do you want to play?" artinya...',
+            id: "",
+            opts: [
+              "Apakah kamu mau bermain?",
+              "Kamu bisa bermain?",
+              "Di mana bermain?",
+              "Sudah bermain?",
+            ],
+            correct: 0,
+          },
+          {
+            q: '"See you tomorrow" artinya...',
+            id: "",
+            opts: [
+              "Sampai besok",
+              "Sampai jumpa",
+              "Selamat pagi",
+              "Sampai siang",
+            ],
+            correct: 0,
+          },
+          {
+            q: '"I practice every day" artinya...',
+            id: "",
+            opts: [
+              "Saya berlatih setiap hari",
+              "Saya belajar kemarin",
+              "Saya tidak berlatih",
+              "Latihan itu sulit",
+            ],
+            correct: 0,
+          },
+        ],
+        market: [
+          {
+            q: '"I am looking for..." artinya...',
+            id: "",
+            opts: [
+              "Saya sedang mencari...",
+              "Saya sudah menemukan...",
+              "Saya kehilangan...",
+              "Saya melihat...",
+            ],
+            correct: 0,
+          },
+          {
+            q: "Bagaimana bertanya lokasi dengan sopan?",
+            id: "",
+            opts: [
+              "Do you know where...?",
+              "Tell me where!",
+              "Where? Where?",
+              "Go find it!",
+            ],
+            correct: 0,
+          },
+          {
+            q: '"Take care!" artinya...',
+            id: "",
+            opts: [
+              "Hati-hati!",
+              "Pergi cepat!",
+              "Sampai jumpa besok!",
+              "Jangan pergi!",
+            ],
+            correct: 0,
+          },
+        ],
+      };
+
+      // ══════════════════════════════════════════════
+      //  GAME STATE
+      // ══════════════════════════════════════════════
+      let state = {
+        hp: 100,
+        maxHp: 100,
+        xp: 0,
+        xpToNext: 100,
+        level: 1,
+        coins: 0,
+        completed: {},
+        vocab: [],
+        currentLoc: null,
+        currentNpc: null,
+        currentDialog: 0,
+        score: 0,
+        quizIdx: 0,
+        quizScore: 0,
+        phase: "dialog", // dialog | quiz | result
+      };
+
+      // ══════════════════════════════════════════════
+      //  INIT
+      // ══════════════════════════════════════════════
+      function initStars() {
+        const c = document.getElementById("stars");
+        for (let i = 0; i < 120; i++) {
+          const s = document.createElement("div");
+          s.className = "star";
+          const sz = Math.random() * 2.5 + 0.5;
+          s.style.cssText = `width:${sz}px;height:${sz}px;top:${Math.random() * 100}%;left:${Math.random() * 100}%;animation-delay:${Math.random() * 3}s;animation-duration:${2 + Math.random() * 3}s`;
+          c.appendChild(s);
+        }
+      }
+
+      function startGame() {
+        show("map-screen");
+        hide("title-screen");
+        show("stats-bar");
+        show("vocab-toggle");
+        renderMap();
+        updateStats();
+      }
+
+      function renderMap() {
+        const grid = document.getElementById("map-grid");
+        grid.innerHTML = "";
+        LOCATIONS.forEach((loc) => {
+          const done = state.completed[loc.id];
+          const locked = loc.minLevel > state.level && !done;
+          const div = document.createElement("div");
+          div.className =
+            "map-loc" + (locked ? " locked" : "") + (done ? " done" : "");
+          div.innerHTML = `
+      <span class="loc-icon">${loc.icon}</span>
+      <div class="loc-name">${loc.name}</div>
+      <div class="loc-lvl" style="color:${loc.color}">Min Lv.${loc.minLevel}</div>
+      <div class="stars-badge">${done ? "⭐".repeat(done.stars || 1) : ""}</div>
+    `;
+          if (!locked) div.onclick = () => enterLocation(loc.id);
+          grid.appendChild(div);
+        });
+      }
+
+      function goMap() {
+        show("map-screen");
+        hide("game-screen");
+        hide("quiz-screen");
+        hide("result-screen");
+        document.getElementById("loc-badge").textContent = "🗺️ PETA";
+        renderMap();
+      }
+
+      // ══════════════════════════════════════════════
+      //  ENTER LOCATION
+      // ══════════════════════════════════════════════
+      function enterLocation(locId) {
+        const loc = LOCATIONS.find((l) => l.id === locId);
+        state.currentLoc = loc;
+        state.currentDialog = 0;
+        state.score = 0;
+        state.phase = "dialog";
+        hide("map-screen");
+        show("game-screen");
+
+        document.getElementById("loc-badge").textContent =
+          loc.icon + " " + loc.name;
+        document.getElementById("scene-banner").textContent = "📍 " + loc.name;
+        document.getElementById("scene-bg-emoji").textContent = loc.bg;
+        document.getElementById("scene-art").style.background =
+          `linear-gradient(135deg, rgba(0,0,0,.5), rgba(0,0,0,.3)), linear-gradient(90deg, ${loc.color}22, ${loc.color}11)`;
+
+        // build NPC selector
+        renderNpcSelect(loc);
+        // default select first npc
+        selectNpc(loc.npcs[0]);
+      }
+
+      function renderNpcSelect(loc) {
+        const wrap = document.getElementById("npc-select");
+        wrap.innerHTML = "";
+        loc.npcs.forEach((npc, i) => {
+          const btn = document.createElement("div");
+          btn.className = "npc-select-btn" + (i === 0 ? " active" : "");
+          btn.innerHTML = `<span>${npc.sprite}</span><span>${npc.title}</span>`;
+          btn.onclick = () => {
+            document
+              .querySelectorAll(".npc-select-btn")
+              .forEach((b) => b.classList.remove("active"));
+            btn.classList.add("active");
+            selectNpc(npc);
+          };
+          wrap.appendChild(btn);
+        });
+      }
+
+      function selectNpc(npc) {
+        state.currentNpc = npc;
+        state.currentDialog = 0;
+        document.getElementById("npc-sprite").textContent = npc.sprite;
+        document.getElementById("npc-name-tag").textContent = npc.name;
+        showDialog();
+      }
+
+      // ══════════════════════════════════════════════
+      //  DIALOG
+      // ══════════════════════════════════════════════
+      function showDialog() {
+        const npc = state.currentNpc;
+        const dialogs = npc.dialogs;
+        if (state.currentDialog >= dialogs.length) {
+          startQuiz();
+          return;
+        }
+        const d = dialogs[state.currentDialog];
+        document.getElementById("prog-text").textContent =
+          `Dialog ${state.currentDialog + 1} / ${dialogs.length}`;
+        document.getElementById("dialog-speaker").textContent = d.speaker;
+        document.getElementById("dialog-text").innerHTML =
+          `<span class="en">${d.en}</span><br><span class="id">${d.id}</span>`;
+
+        // add vocab
+        if (d.vocab) d.vocab.forEach((v) => addVocab(v));
+
+        hideFeedback();
+        renderChoices(d);
+      }
+
+      function renderChoices(d) {
+        const cc = document.getElementById("choices");
+        const ia = document.getElementById("input-area");
+        cc.innerHTML = "";
+        ia.classList.add("hidden");
+
+        if (d.type === "choice") {
+          d.choices.forEach((ch) => {
+            const btn = document.createElement("button");
+            btn.className = "choice-btn";
+            btn.innerHTML = `${ch.en}<span class="hint">${ch.id}</span>`;
+            btn.onclick = () => pickChoice(ch, btn, d);
+            cc.appendChild(btn);
+          });
+        } else {
+          ia.classList.remove("hidden");
+          document.getElementById("player-input").value = "";
+          document.getElementById("player-input").focus();
+        }
+      }
+
+      function pickChoice(ch, btn, d) {
+        document
+          .querySelectorAll(".choice-btn")
+          .forEach((b) => (b.style.pointerEvents = "none"));
+        if (ch.correct) {
+          btn.style.background = "rgba(74,222,128,.25)";
+          btn.style.borderColor = "var(--green)";
+          btn.style.color = "var(--green)";
+          showFeedback(
+            "correct",
+            '✅ Bagus! "' + ch.en + '" — jawaban yang tepat!',
+          );
+          gainXP(10);
+          gainCoins(5);
+          state.score++;
+          spawnParticle("⭐");
+        } else {
+          btn.style.background = "rgba(248,113,113,.2)";
+          btn.style.borderColor = "var(--red)";
+          btn.style.color = "var(--red)";
+          const correct = d.choices.find((c) => c.correct);
+          showFeedback(
+            "wrong",
+            '❌ Coba lagi! Jawaban terbaik: "' +
+              (correct ? correct.en : "") +
+              '"',
+          );
+          state.hp = Math.max(0, state.hp - 5);
+          updateStats();
+          spawnParticle("💔");
+        }
+        setTimeout(() => {
+          state.currentDialog++;
+          showDialog();
+        }, 1800);
+      }
+
+      function submitInput() {
+        const val = document.getElementById("player-input").value.trim();
+        if (!val) return;
+        showFeedback(
+          "tip",
+          '💬 Kamu bilang: "' + val + '" — Terus berlatih berbicara!',
+        );
+        gainXP(8);
+        gainCoins(3);
+        state.score++;
+        spawnParticle("✨");
+        setTimeout(() => {
+          state.currentDialog++;
+          showDialog();
+        }, 1800);
+      }
+
+      // ══════════════════════════════════════════════
+      //  QUIZ
+      // ══════════════════════════════════════════════
+      function startQuiz() {
+        state.phase = "quiz";
+        state.quizIdx = 0;
+        state.quizScore = 0;
+        hide("game-screen");
+        show("quiz-screen");
+        showQuiz();
+      }
+
+      function showQuiz() {
+        const qs = QUIZZES[state.currentLoc.id];
+        if (state.quizIdx >= qs.length) {
+          showResult();
+          return;
+        }
+        const q = qs[state.quizIdx];
+        document.getElementById("quiz-header").textContent =
+          `🧩 KUIS ${state.quizIdx + 1}/${qs.length} — ${state.currentLoc.name}`;
+        document.getElementById("quiz-q").innerHTML =
+          `<div class="en-q">${q.q}</div>`;
+
+        const optsDiv = document.getElementById("quiz-opts");
+        optsDiv.innerHTML = "";
+        q.opts.forEach((opt, i) => {
+          const btn = document.createElement("div");
+          btn.className = "quiz-opt";
+          btn.textContent = String.fromCharCode(65 + i) + ". " + opt;
+          btn.onclick = () => answerQuiz(i, q.correct, btn);
+          optsDiv.appendChild(btn);
+        });
+      }
+
+      function answerQuiz(idx, correct, btn) {
+        document
+          .querySelectorAll(".quiz-opt")
+          .forEach((b) => (b.style.pointerEvents = "none"));
+        if (idx === correct) {
+          btn.classList.add("correct-ans");
+          state.quizScore++;
+          gainXP(15);
+          gainCoins(10);
+          spawnParticle("🎯");
+        } else {
+          btn.classList.add("wrong-ans");
+          document
+            .querySelectorAll(".quiz-opt")
+            [correct].classList.add("correct-ans");
+          state.hp = Math.max(0, state.hp - 8);
+          updateStats();
+          spawnParticle("💔");
+        }
+        setTimeout(() => {
+          state.quizIdx++;
+          showQuiz();
+        }, 1600);
+      }
+
+      // ══════════════════════════════════════════════
+      //  RESULT
+      // ══════════════════════════════════════════════
+      function showResult() {
+        hide("quiz-screen");
+        show("result-screen");
+
+        const totalCorrect = state.score + state.quizScore;
+        const total =
+          state.currentNpc.dialogs.length * 2 +
+          QUIZZES[state.currentLoc.id].length;
+        const pct = Math.min(100, Math.round((totalCorrect / total) * 100));
+        const stars = pct >= 80 ? 3 : pct >= 50 ? 2 : 1;
+        const xpBonus = stars * 30;
+        const coinBonus = stars * 20;
+        gainXP(xpBonus);
+        gainCoins(coinBonus);
+
+        state.completed[state.currentLoc.id] = { stars };
+
+        document.getElementById("result-title").textContent =
+          stars === 3
+            ? "🏆 SEMPURNA!"
+            : stars === 2
+              ? "🎉 BAGUS!"
+              : "✅ SELESAI!";
+        document.getElementById("result-stars").textContent =
+          "⭐".repeat(stars) + "☆".repeat(3 - stars);
+        document.getElementById("result-score").textContent = `SKOR: ${pct}%`;
+        document.getElementById("result-xp").textContent =
+          `+${xpBonus} XP  +${coinBonus} KOIN BONUS`;
+
+        const list = document.getElementById("result-vocab-list");
+        list.innerHTML = "";
+        const locVocabs = state.vocab.slice(-9);
+        locVocabs.forEach((v) => {
+          list.innerHTML += `<div class="vocab-item">
+      <div class="vocab-en">${v.en}</div>
+      <div class="vocab-id">${v.id}</div>
+      ${v.ex ? `<div class="vocab-ex">"${v.ex}"</div>` : ""}
+    </div>`;
+        });
+        updateStats();
+      }
+
+      function replayLocation() {
+        enterLocation(state.currentLoc.id);
+      }
+
+      // ══════════════════════════════════════════════
+      //  STATS / PROGRESS
+      // ══════════════════════════════════════════════
+      function gainXP(amt) {
+        state.xp += amt;
+        while (state.xp >= state.xpToNext) {
+          state.xp -= state.xpToNext;
+          state.level++;
+          state.xpToNext = state.level * 100;
+          state.maxHp = 100 + (state.level - 1) * 10;
+          state.hp = state.maxHp;
+          showLevelUp();
+        }
+        updateStats();
+      }
+
+      function gainCoins(n) {
+        state.coins += n;
+        updateStats();
+      }
+
+      function updateStats() {
+        document.getElementById("hp-val").textContent = state.hp;
+        document.getElementById("hp-bar").style.width =
+          (state.hp / state.maxHp) * 100 + "%";
+        document.getElementById("xp-bar").style.width =
+          (state.xp / state.xpToNext) * 100 + "%";
+        document.getElementById("xp-val").textContent =
+          state.xp + "/" + state.xpToNext;
+        document.getElementById("coins-val").textContent = state.coins;
+        document.getElementById("lvl-val").textContent = "Lv." + state.level;
+      }
+
+      function showLevelUp() {
+        document.getElementById("levelup-num").textContent = state.level;
+        document.getElementById("levelup-modal").classList.remove("hidden");
+        spawnParticle("🎊");
+        setTimeout(() => spawnParticle("⭐"), 200);
+        setTimeout(() => spawnParticle("✨"), 400);
+      }
+
+      function closeLevelup() {
+        document.getElementById("levelup-modal").classList.add("hidden");
+      }
+
+      // ══════════════════════════════════════════════
+      //  FEEDBACK
+      // ══════════════════════════════════════════════
+      function showFeedback(type, msg) {
+        const f = document.getElementById("feedback-bar");
+        f.className = "feedback-bar " + type;
+        f.textContent = msg;
+      }
+
+      function hideFeedback() {
+        document.getElementById("feedback-bar").className =
+          "feedback-bar hidden";
+        document.getElementById("feedback-bar").textContent = "";
+      }
+
+      // ══════════════════════════════════════════════
+      //  VOCAB
+      // ══════════════════════════════════════════════
+      function addVocab(v) {
+        if (!state.vocab.find((x) => x.en === v.en)) {
+          state.vocab.push(v);
+          renderVocabPanel();
+        }
+      }
+
+      function renderVocabPanel() {
+        const list = document.getElementById("vocab-list");
+        list.innerHTML = "";
+        [...state.vocab].reverse().forEach((v) => {
+          list.innerHTML += `<div class="vocab-item">
+      <div class="vocab-en">${v.en}</div>
+      <div class="vocab-id">${v.id}</div>
+      ${v.ex ? `<div class="vocab-ex">"${v.ex}"</div>` : ""}
+    </div>`;
+        });
+      }
+
+      function toggleVocab() {
+        document.getElementById("vocab-panel").classList.toggle("open");
+      }
+
+      // ══════════════════════════════════════════════
+      //  PARTICLES
+      // ══════════════════════════════════════════════
+      function spawnParticle(emoji) {
+        const p = document.createElement("div");
+        p.className = "particle";
+        p.textContent = emoji;
+        p.style.left = 30 + Math.random() * 40 + "vw";
+        p.style.top = 40 + Math.random() * 20 + "vh";
+        document.body.appendChild(p);
+        setTimeout(() => p.remove(), 1000);
+      }
+
+      // ══════════════════════════════════════════════
+      //  UTILS
+      // ══════════════════════════════════════════════
+      function show(id) {
+        document.getElementById(id).classList.remove("hidden");
+      }
+      function hide(id) {
+        document.getElementById(id).classList.add("hidden");
+      }
+
+      // enter key support
+      document.addEventListener("keydown", (e) => {
+        if (
+          e.key === "Enter" &&
+          !document.getElementById("input-area").classList.contains("hidden")
+        )
+          submitInput();
+      });
+
+      // ══ BOOT ══
+      initStars();
+    </script>
+  </body>
+</html>
